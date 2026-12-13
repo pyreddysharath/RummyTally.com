@@ -2438,6 +2438,7 @@
       <div class="ft-title" id="fbTitle">Feedback</div>
       <div class="fb-form" id="fbForm">
         <input id="fbName" type="text" placeholder="Your name" maxlength="80" autocomplete="name">
+        <input id="fbSystem" type="text" readonly tabindex="-1" aria-label="System" style="background:#f0f0f0;color:#666;cursor:default">
         <textarea id="fbMessage" placeholder="Your message – ideas, problems, anything" rows="3" maxlength="1000"></textarea>
         <button type="button" class="btn-gold" id="fbSubmit">Submit</button>
         <div class="msg" id="fbMsg"></div>
@@ -7744,7 +7745,7 @@
     document.querySelectorAll('.ft-sec').forEach(sec => { sec.hidden = true; });
     $('ft-' + id).hidden = false;
     if (id === 'stats' && typeof loadStats === 'function') loadStats();
-    if (id === 'feedback') { $('fbForm').hidden = false; $('fbDone').hidden = true; $('fbTitle').hidden = false; }
+    if (id === 'feedback') { $('fbForm').hidden = false; $('fbDone').hidden = true; $('fbTitle').hidden = false; fbPrefill(); }
   }
   function showFooter(id) {
     if (typeof openPage === 'function') { openPage(id); return; }
@@ -7755,7 +7756,7 @@
     if (wasOpen) return;
     btn.classList.add('on');
     $('ft-' + id).hidden = false;
-    if (id === 'feedback') { $('fbForm').hidden = false; $('fbDone').hidden = true; $('fbTitle').hidden = false; }
+    if (id === 'feedback') { $('fbForm').hidden = false; $('fbDone').hidden = true; $('fbTitle').hidden = false; fbPrefill(); }
     requestAnimationFrame(() => {
       const r = $('appFooter').getBoundingClientRect();
       if (r.bottom > window.innerHeight) window.scrollBy({ top: Math.min(r.bottom - window.innerHeight + 12, r.top - 12), behavior: 'smooth' });
@@ -7854,6 +7855,23 @@
     }
   });
 
+  function ayuSystemText(){
+    try{
+      var ua = navigator.userAgent || '', os = '', m, b = '';
+      if((m = /Android ([\d.]+)/.exec(ua))) os = 'Android ' + m[1].split('.')[0];
+      else if((m = /(?:iPhone|iPad).*? OS ([\d_]+)/.exec(ua))) os = 'iOS ' + m[1].split('_')[0];
+      else if(/Windows/.test(ua)) os = 'Windows'; else if(/Mac OS X/.test(ua)) os = 'macOS'; else if(/CrOS/.test(ua)) os = 'ChromeOS'; else if(/Linux/.test(ua)) os = 'Linux';
+      var pick = function(re, name){ var x = re.exec(ua); if(x){ b = name + ' ' + x[1].split('.')[0]; return true; } return false; };
+      pick(/Edg(?:e|A|iOS)?\/([\d.]+)/, 'Edge') || pick(/OPR\/([\d.]+)/, 'Opera') || pick(/SamsungBrowser\/([\d.]+)/, 'Samsung Internet') || pick(/(?:Firefox|FxiOS)\/([\d.]+)/, 'Firefox') || pick(/(?:Chrome|CriOS)\/([\d.]+)/, 'Chrome') || pick(/Version\/([\d.]+).*Safari/, 'Safari');
+      return (b || 'Browser') + (os ? ' \u00b7 ' + os : '');
+    }catch(e){ return ''; }
+  }
+  function fbPrefill() {
+    try {
+      const n = $('fbName'); if (n && !n.value.trim() && typeof cloudUser !== 'undefined' && cloudUser) n.value = String(fullName() || '').slice(0, 80);
+      $('fbSystem').value = ayuSystemText();
+    } catch (e) { /* ignore */ }
+  }
   function fbStamp(d) {
     const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return `${String(d.getDate()).padStart(2, '0')}-${M[d.getMonth()]}-${d.getFullYear()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`;
@@ -7865,7 +7883,7 @@
     const btn = $('fbSubmit');
     btn.disabled = true;
     btn.textContent = 'Sending…';
-    const entry = { Date: fbStamp(new Date()), Website: 'RummyTally', Name: name, Message: message, Status: 'Open' };
+    const entry = { Date: fbStamp(new Date()), Website: 'RummyTally', System: ayuSystemText(), Name: name, Message: message, Status: 'Open' };
     try {
       const res = await fetch(FEEDBACK_ENDPOINT, { method: 'POST', body: new URLSearchParams(entry) });
       try { const body = await res.json(); if (body.status !== 'ok') console.error('Feedback sheet update failed:', body); }
