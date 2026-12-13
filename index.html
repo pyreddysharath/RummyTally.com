@@ -2438,7 +2438,6 @@
       <div class="ft-title" id="fbTitle">Feedback</div>
       <div class="fb-form" id="fbForm">
         <input id="fbName" type="text" placeholder="Your name" maxlength="80" autocomplete="name">
-        <input id="fbSystem" type="text" readonly tabindex="-1" aria-label="System" style="background:#f0f0f0;color:#666;cursor:default">
         <textarea id="fbMessage" placeholder="Your message – ideas, problems, anything" rows="3" maxlength="1000"></textarea>
         <button type="button" class="btn-gold" id="fbSubmit">Submit</button>
         <div class="msg" id="fbMsg"></div>
@@ -7869,7 +7868,6 @@
   function fbPrefill() {
     try {
       const n = $('fbName'); if (n && !n.value.trim() && typeof cloudUser !== 'undefined' && cloudUser) n.value = String(fullName() || '').slice(0, 80);
-      $('fbSystem').value = ayuSystemText();
     } catch (e) { /* ignore */ }
   }
   function fbStamp(d) {
